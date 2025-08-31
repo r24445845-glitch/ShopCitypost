@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop At APK - Buy & Sell in Your City</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter for clean typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles to complement Tailwind */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Light gray background */
+        }
+        /* Custom gradient for the header and buttons */
+        .gradient-primary {
+            background-image: linear-gradient(135deg, #ef4444, #f97316);
+        }
+        .gradient-secondary {
+            background-image: linear-gradient(135deg, #3b82f6, #22d3ee);
+        }
+        /* Style for modals to ensure they are centered and have a backdrop */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* Animation for modal content */
+        .modal-content {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header class="gradient-primary text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-2xl font-extrabold tracking-wider flex items-center">
+                <i class="fas fa-store mr-2"></i>Shop At APK
+            </h1>
+            <nav class="hidden md:flex items-center space-x-6">
+                <a href="#" class="hover:text-yellow-300 transition duration-300">Home</a>
+                <a href="#categories" class="hover:text-yellow-300 transition duration-300">Categories</a>
+                <a href="#" id="sell-nav-link" class="hover:text-yellow-300 transition duration-300 hidden">Sell</a>
+                <a href="#" id="orders-nav-link" class="hover:text-yellow-300 transition duration-300 hidden">Orders</a>
+                <a href="#" onclick="openAboutModal()" class="hover:text-yellow-300 transition duration-300">About</a>
+            </nav>
+            <div id="auth-buttons" class="flex items-center space-x-3">
+                <button onclick="openRegisterModal()" class="bg-white text-red-500 font-bold py-2 px-4 rounded-full hover:bg-gray-200 transition duration-300 transform hover:scale-105">Register</button>
+                <button onclick="openLoginModal()" class="bg-yellow-400 text-red-800 font-bold py-2 px-4 rounded-full hover:bg-yellow-300 transition duration-300 transform hover:scale-105">Login</button>
+            </div>
+            <div id="user-profile" class="hidden items-center space-x-3">
+                <span id="user-greeting" class="font-semibold"></span>
+                <button onclick="logout()" class="bg-white text-red-500 font-bold py-2 px-4 rounded-full hover:bg-gray-200 transition duration-300">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative h-96 text-white flex items-center justify-center text-center">
+        <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://placehold.co/1200x400/ef4444/ffffff?text=Local+Marketplace');">
+            <div class="absolute inset-0 bg-black opacity-50"></div>
+        </div>
+        <div class="relative z-10 p-4">
+            <h2 class="text-5xl font-extrabold mb-4">Buy & Sell Anything in Your City</h2>
+            <p class="text-xl mb-6">Discover amazing deals from local sellers, right at your fingertips.</p>
+            <a href="#products" class="bg-yellow-400 text-red-800 font-bold py-3 px-8 rounded-full text-lg hover:bg-yellow-300 transition duration-300 transform hover:scale-105">Explore Products</a>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories" class="py-16 bg-white">
+        <div class="container mx-auto px-4 text-center">
+            <h3 class="text-4xl font-bold mb-2 text-gray-800">Shop by Category</h3>
+            <div class="w-24 h-1.5 gradient-primary mx-auto mb-10 rounded-full"></div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <!-- Category Cards -->
+                <div class="bg-gray-50 p-6 rounded-xl shadow-md hover:shadow-xl hover:-translate-y-2 transition-transform duration-300 cursor-pointer">
+                    <i class="fas fa-tshirt text-5xl text-red-500 mb-4"></i>
+                    <h4 class="text-xl font-semibold text-gray-700">Textiles</h4>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-xl shadow-md hover:shadow-xl hover:-translate-y-2 transition-transform duration-300 cursor-pointer">
+                    <i class="fas fa-utensils text-5xl text-orange-500 mb-4"></i>
+                    <h4 class="text-xl font-semibold text-gray-700">Groceries</h4>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-xl shadow-md hover:shadow-xl hover:-translate-y-2 transition-transform duration-300 cursor-pointer">
+                    <i class="fas fa-shoe-prints text-5xl text-blue-500 mb-4"></i>
+                    <h4 class="text-xl font-semibold text-gray-700">Footwear</h4>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-xl shadow-md hover:shadow-xl hover:-translate-y-2 transition-transform duration-300 cursor-pointer">
+                    <i class="fas fa-gem text-5xl text-purple-500 mb-4"></i>
+                    <h4 class="text-xl font-semibold text-gray-700">Accessories</h4>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-xl shadow-md hover:shadow-xl hover:-translate-y-2 transition-transform duration-300 cursor-pointer">
+                    <i class="fas fa-home text-5xl text-green-500 mb-4"></i>
+                    <h4 class="text-xl font-semibold text-gray-700">Home</h4>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="py-16">
+        <div class="container mx-auto px-4">
+            <h3 class="text-4xl font-bold mb-2 text-gray-800 text-center">Featured Products</h3>
+            <div class="w-24 h-1.5 gradient-primary mx-auto mb-10 rounded-full"></div>
+            <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Product cards will be dynamically inserted here -->
+                <p id="no-products-message" class="text-center text-gray-500 col-span-full">No products listed yet. Be the first to sell!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white pt-10 pb-6">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; 2024 Shop At APK. All rights reserved.</p>
+            <p>Done By : Rahul Raj and Guru Prakash</p>
+            <p>Speacially for Aruppukottai</p>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal hidden">
+        <div class="modal-content bg-white p-8 rounded-lg shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Create Account</h2>
+                <button onclick="closeModal('registerModal')" class="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+            </div>
+            <!-- Tabs -->
+            <div class="border-b border-gray-200 mb-4">
+                <nav class="-mb-px flex space-x-6" id="register-tabs">
+                    <button class="tab-btn py-4 px-1 border-b-2 border-red-500 font-semibold text-red-600" data-tab="buyer">Buyer</button>
+                    <button class="tab-btn py-4 px-1 border-b-2 border-transparent font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="seller">Seller</button>
+                    <button class="tab-btn py-4 px-1 border-b-2 border-transparent font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="delivery">Delivery</button>
+                </nav>
+            </div>
+            <!-- Form -->
+            <form id="registerForm">
+                <input type="hidden" id="userType" value="buyer">
+                <div class="space-y-4">
+                    <div>
+                        <label for="register-name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                        <input type="text" id="register-name" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                    <div>
+                        <label for="register-email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                        <input type="email" id="register-email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                    <div>
+                        <label for="register-password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="register-password" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                </div>
+                <button type="submit" class="w-full mt-6 gradient-primary text-white font-bold py-3 px-4 rounded-lg hover:opacity-90 transition duration-300">Continue</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal hidden">
+        <div class="modal-content bg-white p-8 rounded-lg shadow-2xl w-full max-w-md">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Login</h2>
+                <button onclick="closeModal('loginModal')" class="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+            </div>
+            <form id="loginForm">
+                <div class="space-y-4">
+                    <div>
+                        <label for="login-email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                        <input type="email" id="login-email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="login-password" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                </div>
+                <button type="submit" class="w-full mt-6 gradient-primary text-white font-bold py-3 px-4 rounded-lg hover:opacity-90 transition duration-300">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Address & Details Modal -->
+    <div id="detailsModal" class="modal hidden">
+        <div class="modal-content bg-white p-8 rounded-lg shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Complete Your Profile</h2>
+                <button onclick="closeModal('detailsModal')" class="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+            </div>
+            <form id="detailsForm">
+                <div class="space-y-4">
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-700">Phone Number</label>
+                        <input type="tel" id="phone" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                    <div>
+                        <label for="city" class="block text-sm font-medium text-gray-700">City</label>
+                        <input type="text" id="city" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                    <div>
+                        <label for="colony" class="block text-sm font-medium text-gray-700">Colony/Area</label>
+                        <input type="text" id="colony" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                    <div>
+                        <label for="street" class="block text-sm font-medium text-gray-700">Street</label>
+                        <input type="text" id="street" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                    <div>
+                        <label for="doorNo" class="block text-sm font-medium text-gray-700">Door No./Building</label>
+                        <input type="text" id="doorNo" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                </div>
+                <button type="submit" class="w-full mt-6 gradient-primary text-white font-bold py-3 px-4 rounded-lg hover:opacity-90 transition duration-300">Complete Registration</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="modal hidden">
+        <div class="modal-content bg-white p-8 rounded-lg shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+             <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">Add a New Product</h2>
+                <button onclick="closeModal('addProductModal')" class="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+            </div>
+            <form id="addProductForm">
+                <div class="space-y-4">
+                    <div>
+                        <label for="product-name" class="block text-sm font-medium text-gray-700">Product Name</label>
+                        <input type="text" id="product-name" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                    <div>
+                        <label for="product-description" class="block text-sm font-medium text-gray-700">Description</label>
+                        <textarea id="product-description" rows="3" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500"></textarea>
+                    </div>
+                    <div>
+                        <label for="product-price" class="block text-sm font-medium text-gray-700">Price (₹)</label>
+                        <input type="number" id="product-price" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                    <div>
+                        <label for="product-category" class="block text-sm font-medium text-gray-700">Category</label>
+                        <select id="product-category" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                            <option value="Textiles">Textiles</option>
+                            <option value="Groceries">Groceries</option>
+                            <option value="Footwear">Footwear</option>
+                            <option value="Accessories">Accessories</option>
+                            <option value="Home">Home</option>
+                        </select>
+                    </div>
+                     <div>
+                        <label for="product-image" class="block text-sm font-medium text-gray-700">Image URL</label>
+                        <input type="url" id="product-image" required placeholder="https://example.com/image.png" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500">
+                    </div>
+                </div>
+                <button type="submit" class="w-full mt-6 gradient-primary text-white font-bold py-3 px-4 rounded-lg hover:opacity-90 transition duration-300">Add Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Orders Modal -->
+    <div id="ordersModal" class="modal hidden">
+        <div class="modal-content bg-white p-8 rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">My Orders</h2>
+                <button onclick="closeModal('ordersModal')" class="text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+            </div>
+            <div id="orders-content" class="space-y-4">
+                <!-- Orders will be dynamically loaded here -->
+                 <p class="text-center text-gray-500">You have no orders yet.</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Product Detail Modal -->
+    <div id="productDetailModal" class="modal hidden">
+        <div id="productDetailContent" class="modal-content bg-white p-8 rounded-lg shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <!-- Content will be injected by JS -->
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal hidden">
+        <div class="modal-content bg-white p-8 rounded-lg shadow-2xl w-full max-w-md text-center relative">
+            <button onclick="closeModal('aboutModal')" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">About Shop At APK</h2>
+            <p class="text-lg font-semibold text-gray-600">Done By : Rahul Raj & Guru Prakash</p>
+        </div>
+    </div>
+    
+    <!-- Custom Alert/Message Box -->
+    <div id="messageBox" class="hidden fixed top-5 right-5 z-[1001] bg-green-500 text-white py-3 px-5 rounded-lg shadow-lg animate-pulse">
+        <p id="messageText"></p>
+    </div>
+
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Firebase configuration - replace with your own project config
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // Import statements for Firebase services
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            onAuthStateChanged, 
+            signOut,
+            signInWithCustomToken,
+            signInAnonymously
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            getDoc, 
+            collection, 
+            addDoc,
+            getDocs,
+            onSnapshot,
+            query,
+            where,
+            updateDoc,
+            arrayUnion,
+            Timestamp
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // --- GLOBAL STATE ---
+        let currentUser = null;
+        let currentUserData = null;
+        let tempAuthData = null; // To hold data between registration steps
+
+        // --- UI ELEMENT REFERENCES ---
+        const authButtons = document.getElementById('auth-buttons');
+        const userProfile = document.getElementById('user-profile');
+        const userGreeting = document.getElementById('user-greeting');
+        const sellNavLink = document.getElementById('sell-nav-link');
+        const ordersNavLink = document.getElementById('orders-nav-link');
+
+        // --- MODAL & UI FUNCTIONS ---
+        window.openRegisterModal = () => document.getElementById('registerModal').style.display = 'flex';
+        window.openLoginModal = () => document.getElementById('loginModal').style.display = 'flex';
+        window.openAboutModal = () => document.getElementById('aboutModal').style.display = 'flex';
+        window.closeModal = (modalId) => document.getElementById(modalId).style.display = 'none';
+
+        function showMessage(message, isError = false) {
+            const messageBox = document.getElementById('messageBox');
+            const messageText = document.getElementById('messageText');
+            messageText.textContent = message;
+            messageBox.className = `fixed top-5 right-5 z-[1001] text-white py-3 px-5 rounded-lg shadow-lg ${isError ? 'bg-red-500' : 'bg-green-500'}`;
+            messageBox.style.display = 'block';
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3000);
+        }
+
+        // --- AUTHENTICATION LOGIC ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                const userDocRef = doc(db, "users", user.uid);
+                // Use onSnapshot to listen for real-time updates to user data
+                onSnapshot(userDocRef, (userDoc) => {
+                    if (userDoc.exists()) {
+                        currentUserData = userDoc.data();
+                        updateUIForLoggedInUser();
+                    } else {
+                        // This case handles the multi-step registration
+                        openDetailsModal();
+                    }
+                });
+            } else {
+                currentUser = null;
+                currentUserData = null;
+                updateUIForLoggedOutUser();
+            }
+            fetchProducts();
+        });
+
+        // Sign in with custom token or anonymously
+        async function initializeAuth() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Authentication initialization failed:", error);
+                showMessage("Could not connect to the service.", true);
+            }
+        }
+        
+        // Call auth initialization on script load
+        initializeAuth();
+
+
+        // --- UI UPDATE FUNCTIONS ---
+        function updateUIForLoggedInUser() {
+            authButtons.classList.add('hidden');
+            userProfile.classList.remove('hidden');
+            userProfile.classList.add('flex');
+            userGreeting.textContent = `Hi, ${currentUserData.name.split(' ')[0]}`;
+
+            sellNavLink.classList.toggle('hidden', currentUserData.role !== 'seller');
+            if (currentUserData.role === 'seller') {
+                sellNavLink.onclick = () => openAddProductModal();
+            }
+
+            ordersNavLink.classList.remove('hidden');
+            ordersNavLink.onclick = () => openOrdersModal();
+        }
+
+        function updateUIForLoggedOutUser() {
+            authButtons.classList.remove('hidden');
+            userProfile.classList.add('hidden');
+            userGreeting.textContent = '';
+            sellNavLink.classList.add('hidden');
+            ordersNavLink.classList.add('hidden');
+        }
+
+        // --- EVENT LISTENERS ---
+
+        // Registration Tab Switching
+        document.getElementById('register-tabs').addEventListener('click', (e) => {
+            if (e.target.classList.contains('tab-btn')) {
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('border-red-500', 'text-red-600');
+                    btn.classList.add('border-transparent', 'text-gray-500');
+                });
+                e.target.classList.add('border-red-500', 'text-red-600');
+                e.target.classList.remove('border-transparent', 'text-gray-500');
+                document.getElementById('userType').value = e.target.dataset.tab;
+            }
+        });
+
+        // Registration Form (Step 1)
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const role = document.getElementById('userType').value;
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                tempAuthData = { uid: userCredential.user.uid, email, name, role };
+                closeModal('registerModal');
+                openDetailsModal();
+            } catch (error) {
+                showMessage(error.message, true);
+            }
+        });
+        
+        function openDetailsModal() {
+            document.getElementById('detailsModal').style.display = 'flex';
+        }
+
+        // Registration Form (Step 2 - Details)
+        document.getElementById('detailsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!tempAuthData && !currentUser) {
+                showMessage("Authentication error. Please start registration again.", true);
+                return;
+            }
+            
+            const uid = tempAuthData ? tempAuthData.uid : currentUser.uid;
+            const name = tempAuthData ? tempAuthData.name : "New User";
+            const email = tempAuthData ? tempAuthData.email : currentUser.email;
+            const role = tempAuthData ? tempAuthData.role : "buyer";
+
+            const userData = {
+                name: name,
+                email: email,
+                role: role,
+                phone: document.getElementById('phone').value,
+                address: {
+                    city: document.getElementById('city').value,
+                    colony: document.getElementById('colony').value,
+                    street: document.getElementById('street').value,
+                    doorNo: document.getElementById('doorNo').value,
+                }
+            };
+
+            try {
+                await setDoc(doc(db, "users", uid), userData);
+                currentUserData = userData; // Update local state
+                tempAuthData = null; // Clear temporary data
+                closeModal('detailsModal');
+                showMessage("Registration successful!");
+                // onAuthStateChanged will handle the UI update
+            } catch (error) {
+                showMessage(error.message, true);
+            }
+        });
+
+        // Login Form
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                closeModal('loginModal');
+                showMessage("Logged in successfully!");
+            } catch (error) {
+                showMessage(error.message, true);
+            }
+        });
+
+        // Logout
+        window.logout = async () => {
+            try {
+                await signOut(auth);
+                showMessage("Logged out successfully!");
+            } catch (error) {
+                showMessage(error.message, true);
+            }
+        };
+
+        // --- PRODUCT MANAGEMENT ---
+
+        function openAddProductModal() {
+            document.getElementById('addProductModal').style.display = 'flex';
+        }
+
+        document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || currentUserData.role !== 'seller') {
+                showMessage("You must be logged in as a seller to add products.", true);
+                return;
+            }
+            
+            const product = {
+                name: document.getElementById('product-name').value,
+                description: document.getElementById('product-description').value,
+                price: parseFloat(document.getElementById('product-price').value),
+                category: document.getElementById('product-category').value,
+                imageUrl: document.getElementById('product-image').value,
+                sellerId: currentUser.uid,
+                sellerName: currentUserData.name,
+                createdAt: Timestamp.now(),
+                reviews: []
+            };
+
+            try {
+                await addDoc(collection(db, `artifacts/${appId}/public/data/products`), product);
+                showMessage("Product added successfully!");
+                closeModal('addProductModal');
+                document.getElementById('addProductForm').reset();
+                // fetchProducts is not needed here as onSnapshot will auto-update
+            } catch (error) {
+                showMessage(error.message, true);
+            }
+        });
+
+        // Fetch and display products
+        async function fetchProducts() {
+            const productGrid = document.getElementById('product-grid');
+            const noProductsMessage = document.getElementById('no-products-message');
+            const productsCollection = collection(db, `artifacts/${appId}/public/data/products`);
+            
+            onSnapshot(productsCollection, (snapshot) => {
+                productGrid.innerHTML = ''; // Clear existing products
+                if (snapshot.empty) {
+                    noProductsMessage.style.display = 'block';
+                } else {
+                    noProductsMessage.style.display = 'none';
+                    snapshot.forEach(doc => {
+                        const product = doc.data();
+                        const productId = doc.id;
+                        const card = createProductCard(product, productId);
+                        productGrid.appendChild(card);
+                    });
+                }
+            });
+        }
+
+        function createProductCard(product, productId) {
+            const card = document.createElement('div');
+            card.className = "bg-white rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-transform duration-300 flex flex-col";
+            
+            card.innerHTML = `
+                <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-48 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/400x300/f87171/ffffff?text=Image+Error';">
+                <div class="p-4 flex flex-col flex-grow">
+                    <h5 class="text-xl font-bold text-gray-800 truncate">${product.name}</h5>
+                    <p class="text-lg font-semibold text-red-500 my-1">₹${product.price.toFixed(2)}</p>
+                    <p class="text-sm text-gray-500 mb-4">Sold by: ${product.sellerName}</p>
+                    <button class="mt-auto w-full gradient-primary text-white font-bold py-2 px-4 rounded-lg hover:opacity-90 transition duration-300">View Details</button>
+                </div>
+            `;
+            
+            card.querySelector('button').addEventListener('click', () => openProductDetailModal(product, productId));
+            return card;
+        }
+
+        // --- PRODUCT DETAIL & ORDERING ---
+        
+        async function openProductDetailModal(product, productId) {
+            const modalContent = document.getElementById('productDetailContent');
+            const buyButtonDisabled = !currentUser || !currentUserData || currentUser.uid === product.sellerId ? 'disabled' : '';
+            const buyButtonText = currentUser && currentUser.uid === product.sellerId ? 'This is your product' : 'Buy Now';
+
+            modalContent.innerHTML = `
+                <button onclick="closeModal('productDetailModal')" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <img src="${product.imageUrl}" alt="${product.name}" class="w-full h-80 object-cover rounded-lg shadow-md" onerror="this.onerror=null;this.src='https://placehold.co/400x400/f87171/ffffff?text=Image+Error';">
+                    </div>
+                    <div class="flex flex-col">
+                        <h3 class="text-3xl font-bold text-gray-800">${product.name}</h3>
+                        <p class="text-2xl font-semibold text-red-500 my-2">₹${product.price.toFixed(2)}</p>
+                        <p class="text-gray-600 mb-4">${product.description}</p>
+                        <p class="text-sm text-gray-500 mb-4">Category: ${product.category}</p>
+                        <p class="text-sm text-gray-500 mb-4">Seller: ${product.sellerName}</p>
+                        <button id="buy-now-btn" class="w-full gradient-primary text-white font-bold py-3 px-4 rounded-lg hover:opacity-90 transition duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed" ${buyButtonDisabled}>${buyButtonText}</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('productDetailModal').style.display = 'flex';
+            
+            if (!buyButtonDisabled) {
+                document.getElementById('buy-now-btn').addEventListener('click', () => createOrder(product, productId));
+            }
+        }
+
+        async function createOrder(product, productId) {
+            if (!currentUser || !currentUserData) {
+                showMessage("Please log in to place an order.", true);
+                return;
+            }
+
+            const order = {
+                buyerId: currentUser.uid,
+                buyerName: currentUserData.name,
+                sellerId: product.sellerId,
+                productId: productId,
+                productName: product.name,
+                price: product.price,
+                imageUrl: product.imageUrl,
+                status: 'Pending',
+                createdAt: Timestamp.now()
+            };
+
+            try {
+                await addDoc(collection(db, `artifacts/${appId}/public/data/orders`), order);
+                showMessage("Order placed successfully!");
+                closeModal('productDetailModal');
+            } catch (error) {
+                showMessage("Failed to place order: " + error.message, true);
+            }
+        }
+        
+        // --- ORDERS VIEW ---
+        
+        async function openOrdersModal() {
+            const ordersContent = document.getElementById('orders-content');
+            ordersContent.innerHTML = '<p class="text-center text-gray-500">Loading orders...</p>';
+            document.getElementById('ordersModal').style.display = 'flex';
+
+            if (!currentUser || !currentUserData) {
+                ordersContent.innerHTML = '<p class="text-center text-gray-500">Please log in to view orders.</p>';
+                return;
+            }
+
+            let q;
+            const ordersRef = collection(db, `artifacts/${appId}/public/data/orders`);
+            if (currentUserData.role === 'buyer') {
+                q = query(ordersRef, where("buyerId", "==", currentUser.uid));
+            } else if (currentUserData.role === 'seller') {
+                q = query(ordersRef, where("sellerId", "==", currentUser.uid));
+            } else { // Delivery
+                 q = query(ordersRef, where("status", "in", ["Pending", "Shipped"]));
+            }
+
+            onSnapshot(q, (snapshot) => {
+                if (snapshot.empty) {
+                    ordersContent.innerHTML = '<p class="text-center text-gray-500">No orders found.</p>';
+                    return;
+                }
+
+                ordersContent.innerHTML = '';
+                snapshot.forEach(doc => {
+                    const order = doc.data();
+                    const orderId = doc.id;
+                    const orderCard = createOrderCard(order, orderId);
+                    ordersContent.appendChild(orderCard);
+                });
+            });
+        }
+
+        function createOrderCard(order, orderId) {
+            const card = document.createElement('div');
+            card.className = 'bg-gray-50 p-4 rounded-lg shadow-md flex items-center space-x-4';
+            
+            const orderDate = order.createdAt.toDate().toLocaleDateString();
+
+            card.innerHTML = `
+                <img src="${order.imageUrl}" alt="${order.productName}" class="w-20 h-20 object-cover rounded-md" onerror="this.onerror=null;this.src='https://placehold.co/80x80/f87171/ffffff?text=Img';">
+                <div class="flex-grow">
+                    <p class="font-bold text-lg">${order.productName}</p>
+                    <p class="text-sm text-gray-600">Price: ₹${order.price.toFixed(2)}</p>
+                    <p class="text-sm text-gray-600">Ordered on: ${orderDate}</p>
+                    ${currentUserData.role === 'seller' ? `<p class="text-sm text-gray-600">Buyer: ${order.buyerName}</p>` : ''}
+                </div>
+                <div class="text-right">
+                    <p class="font-semibold">Status: <span class="px-2 py-1 text-sm rounded-full ${order.status === 'Pending' ? 'bg-yellow-200 text-yellow-800' : 'bg-green-200 text-green-800'}">${order.status}</span></p>
+                    ${currentUserData.role === 'seller' && order.status === 'Pending' ? `<button data-id="${orderId}" class="mt-2 text-sm bg-blue-500 text-white py-1 px-3 rounded-lg hover:bg-blue-600 update-status-btn">Mark as Shipped</button>` : ''}
+                </div>
+            `;
+
+            const updateBtn = card.querySelector('.update-status-btn');
+            if (updateBtn) {
+                updateBtn.addEventListener('click', async () => {
+                    const docRef = doc(db, `artifacts/${appId}/public/data/orders`, orderId);
+                    await updateDoc(docRef, { status: 'Shipped' });
+                    showMessage('Order status updated!');
+                });
+            }
+
+            return card;
+        }
+
+    </script>
+</body>
+</html>
